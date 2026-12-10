@@ -1,0 +1,13 @@
+-- Power BI DAX starter measures
+-- Assumed table name: Orders. Confirm names and data types after loading your dataset.
+Total Sales = SUM(Orders[Sales])
+Total Profit = SUM(Orders[Profit])
+Total Orders = DISTINCTCOUNT(Orders[Order ID])
+Units Sold = SUM(Orders[Quantity])
+Average Order Value = DIVIDE([Total Sales], [Total Orders])
+Profit Margin = DIVIDE([Total Profit], [Total Sales])
+Average Discount = AVERAGE(Orders[Discount])
+Customers = DISTINCTCOUNT(Orders[Customer ID])
+-- Create a marked Date table related to Orders[Order Date]
+Sales Previous Year = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+Sales YoY % = DIVIDE([Total Sales] - [Sales Previous Year], [Sales Previous Year])
