@@ -1,23 +1,34 @@
-# Python Learning
+# Preet Sharma — Data & Software Projects
 
-A small, beginner-friendly collection of Python practice. The repository was previously almost empty; this update adds a documented starter lesson.
+Student developer exploring **Data Science, Analytics, Python, SQL, Power BI and practical AI products**.
 
-## Run
-```bash
-python lesson_01_basics.py
-```
+This repository is the central home for my learning projects, prototypes and portfolio website.
 
-## Topics
-- Functions and return values
-- Lists and dictionaries
-- Loops and conditional logic
-- Safe handling of empty inputs
+## Portfolio
+- **Portfolio website:** [Open the website](docs/index.html)
+- **BillSentry:** [Invoice management prototype](projects/billsentry/)
+- **STUDORA:** [Student opportunity organiser](projects/studora/)
+- **CareerKhoj AI:** [Skills-based opportunity tracker](projects/careerkhoj-ai/)
+- **Global Superstore Analytics:** [SQL and Power BI starter project](projects/global-superstore-analytics/)
+- **NIGHTFALL:** [Browser game source](games/nightfall/)
+- **Python Learning:** [Python fundamentals](lesson_01_basics.py)
 
-## Next lessons
-1. Strings and input validation
-2. File handling with CSV
-3. Exceptions and debugging
-4. Pandas data cleaning
-5. Exploratory data analysis
+## Run the browser prototypes
+Open the relevant index.html file directly in a modern browser:
+- [BillSentry](projects/billsentry/index.html)
+- [STUDORA](projects/studora/index.html)
+- [CareerKhoj AI](projects/careerkhoj-ai/index.html)
 
-This is a learning repository; exercises are intentionally small and should be extended with tests and explanations.
+No build tools are required for these local prototypes. Their data is stored in browser localStorage.
+
+## Technology focus
+Python · SQL · Excel · Power BI · HTML · CSS · JavaScript · Git/GitHub
+
+## Important project-status note
+The browser applications are functional **front-end prototypes**. They do not yet include production authentication, cloud databases, live third-party APIs, AI model integrations or security-reviewed handling of real user data. Analytics files are starter materials and must be matched to the actual dataset schema before use.
+
+## Contact
+- GitHub: https://github.com/pryxo-debug
+- LinkedIn: https://www.linkedin.com/in/data-preet/
+
+This repository documents ongoing learning and development. Features are only described as complete when their implementation is present.
