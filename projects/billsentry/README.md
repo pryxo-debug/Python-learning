@@ -1,27 +1,23 @@
 # BillSentry
 
-**Status: Product specification recovered; implementation source not recovered.**
+**Status: Functional local front-end MVP added. Backend integrations remain unimplemented.**
 
-BillSentry is an invoice-intelligence and supplier-analytics application concept for small businesses. The previous plan described a React/TypeScript frontend, Node.js services, Firebase Auth/Firestore/Storage, and Gemini-assisted invoice extraction.
+BillSentry is an invoice register prototype for tracking suppliers, invoice numbers, dates and amounts.
 
-## Intended MVP
-- Invoice upload and structured field extraction.
-- Supplier and product records.
-- Duplicate invoice checks.
-- GST-oriented validation and exception flags.
-- Spend and supplier analytics.
-- CSV export and bilingual interface considerations.
+## Run
+Open [index.html](index.html) in a modern browser. No dependencies or server required.
 
-## Engineering notes
-The previous plan called for keeping model/API secrets on the server, using test invoices during development, and avoiding paid dependencies for the initial prototype.
+## Working in this prototype
+- Add and remove invoice records.
+- Search supplier and invoice number.
+- Calculate total invoice value and supplier count.
+- Flag repeated supplier + invoice-number combinations.
+- Perform basic GSTIN format checks (not GST portal verification).
+- Export the local register as CSV.
+- Persist demo entries in browser localStorage.
 
-## Limitations
-No verified application source, Firebase project, Gemini integration, test suite, or deployed URL was recovered. The features above describe the intended product, not a working implementation.
+## Not implemented
+OCR, invoice/PDF upload, AI extraction, cloud accounts, Firebase, GST API verification, accounting integrations, multi-user access and production security. Use sample data only; do not enter confidential invoices.
 
-## Next steps
-1. Recover the original local project directory.
-2. Reproduce the existing build before changing dependencies.
-3. Add sample-only invoices and automated tests.
-4. Implement server-side secrets and Firebase security rules.
-5. Test extraction and duplicate detection against labelled examples.
-6. Deploy after privacy and access-control review.
+## Next
+Add a secured backend, authenticated private storage, server-side extraction, audit logs, tests and privacy review before real business use.

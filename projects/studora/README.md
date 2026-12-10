@@ -1,29 +1,21 @@
 # STUDORA
 
-**Status: Concept and feature brief recovered; implementation source not verified.**
+**Status: Functional local front-end MVP added. Live data feeds and backend remain unimplemented.**
 
-STUDORA is an AI-powered student ecosystem concept for education and early-career resources.
+STUDORA is a student opportunity organiser for scholarships, courses, events, internships and competitions.
 
-## Proposed modules
-- Scholarship and financial-aid discovery.
-- University and course exploration.
-- Jobs and internships discovery.
-- Resume/profile support.
-- Career pathways and learning resources.
-- AI-assisted student guidance.
+## Run
+Open [index.html](index.html) in a modern browser. No dependencies or server required.
 
-## Product principles
-- Show eligibility, deadlines and source links clearly.
-- Distinguish verified information from AI-generated suggestions.
-- Do not promise admission, scholarships or employment.
-- Protect student profile and document data.
+## Working in this prototype
+- Add opportunities with provider, category, date and official URL.
+- Search and filter by type and progress.
+- Track Interested, Applied and Completed status.
+- Open the source link in a separate tab.
+- Save records in browser localStorage.
 
-## Limitations
-No verified source repository, running application, database, API integration, or deployment was recovered. This README documents the concept only.
+## Not implemented
+No live Google/Microsoft/Amazon event feed, scholarship database, AI matching, eligibility decisions, accounts or cloud sync. Users must verify all details and eligibility with the official provider.
 
-## Suggested MVP sequence
-1. Static opportunity directory with source links.
-2. Search and filters.
-3. Student profile and saved opportunities.
-4. Eligibility-aware matching with transparent reasons.
-5. AI assistance after privacy and accuracy controls are defined.
+## Privacy
+The prototype does not ask for date of birth, address, identity documents or other sensitive student information.
