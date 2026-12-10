@@ -1,33 +1,40 @@
 # AIManthan 2.0 — Speaker Proposal Draft
 
-## Proposed title
-Building Explainable Opportunity-Matching Systems with Python: From Messy Listings to Transparent Recommendations
+## Proposed session title
+From Rules to Reliable AI Agents: Building an Explainable Opportunity Discovery Assistant with Python
 
 ## Format and duration
 Live demo / technical talk — 20 minutes.
 
-## Abstract
-Students often discover scholarships, internships, learning programmes and community events through scattered listings. Comparing eligibility, skills and deadlines manually is time-consuming, while opaque AI recommendations can be difficult to trust. This session presents OpportunityLens, a small Python prototype that turns structured opportunity records into transparent, explainable matches. We will walk through input validation, skill normalisation, deadline and education checks, human-review flags, deterministic scoring and unit tests. The demonstration uses synthetic records and makes clear where human verification is essential. The focus is not on claiming a production AI agent, but on showing engineering practices that make future AI-assisted systems more reliable.
+## Brief session description
+Students discover scholarships, internships, learning programmes and community events through scattered listings with different requirements and deadlines. This session demonstrates OpportunityLens, a Python prototype that turns structured opportunity records into transparent, explainable matches. We will explore data validation, skill normalisation, deterministic eligibility checks, reason codes and unit tests, then discuss a bounded future agent architecture in which an LLM may assist with extracting fields from official pages while deterministic checks and human verification remain in control. The live demo uses fictional synthetic records and clearly separates implemented functionality from proposed agent capabilities.
 
 ## Key takeaways
-- Model a real-world discovery problem with clear data structures.
-- Build deterministic matching logic with Python's standard library.
-- Explain every score using matched and missing skills.
-- Add data-quality checks and unit tests.
-- Identify the boundary between rules-based automation and an AI agent.
+- Turn a real discovery problem into a clear Python data pipeline.
+- Build deterministic, testable matching logic with transparent reasons.
+- Understand where LLM extraction can help and where it must not make decisions.
+- Design tool boundaries, source attribution and human confirmation into an agent workflow.
+- Evaluate reliability using tests and measurable error rates.
 
 ## Audience
 Students, Python developers, AI enthusiasts and early-career builders.
 
 ## Demo outline
-1. Problem and system architecture — 2 min
-2. Input data and validation — 3 min
-3. Matching engine and explanation output — 6 min
+1. Problem framing and architecture — 2 min
+2. Structured input and data validation — 3 min
+3. Matching engine, score and explanation — 6 min
 4. Unit tests and edge cases — 4 min
-5. Limitations, responsible use and future AI integration — 5 min
+5. Future bounded agent workflow, evaluation and limitations — 5 min
 
-## Honest status
-This is a rules-based prototype using fictional synthetic sample data. It does not currently scrape websites, call an LLM, autonomously apply to programmes or verify official eligibility. These are future research directions, not completed features.
+## Links
+- GitHub project: https://github.com/pryxo-debug/Python-learning/tree/main/projects/opportunitylens
+- Full Python curriculum: https://github.com/pryxo-debug/Python-learning/tree/main/python
+
+## Specific requirements
+A screen/projector and internet access for the optional discussion of official source pages. The core code demo runs locally and does not require API keys.
+
+## Honest implementation status
+The current application is a rules-based Python prototype using fictional synthetic sample data. It does not currently scrape websites, call an LLM, autonomously apply to programmes or verify official eligibility. The agent architecture is a documented future design, not a completed feature.
 
 ## Speaker application reminder
-Submitting a proposal does not guarantee selection. Do not claim previous speaking experience unless you have it. Link this repository and a short recorded demo only after they are ready.
+Submitting a proposal does not guarantee selection. Do not claim prior speaking experience unless it exists. Record and link a short demo only after testing it end to end.
