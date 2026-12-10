@@ -1,0 +1,4 @@
+id,title,provider,required_skills,minimum_education,deadline,official_url
+SYN-001,Sample Data Analysis Fellowship,Example Learning Foundation,"python,sql,data analysis",undergraduate,2027-03-31,https://example.org/programme
+SYN-002,Sample Web Development Workshop,Example Developer Community,"html,css,javascript",undergraduate,2027-02-15,https://example.org/workshop
+SYN-003,Sample Closed Analytics Challenge,Example Research Group,"python,statistics,visualisation",undergraduate,2026-01-01,https://example.org/challenge
