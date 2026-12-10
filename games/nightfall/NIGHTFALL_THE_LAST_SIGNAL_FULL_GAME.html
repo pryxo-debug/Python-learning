@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHTFALL: THE LAST SIGNAL — Full Playable Game</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03050b;color:#eaf7ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+#game{position:fixed;inset:0;width:100%;height:100%;background:#050814}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#02040dcc,#0c0820cc);backdrop-filter:blur(8px);z-index:10}
+.card{width:min(820px,94vw);max-height:92vh;overflow:auto;padding:30px;border:1px solid #50e8ff66;border-radius:22px;background:linear-gradient(145deg,#0d1728f5,#090b15f5);box-shadow:0 0 70px #00cfff1c,inset 0 0 30px #9a45ff0b}
+h1{margin:0;font-size:clamp(42px,8vw,82px);letter-spacing:.14em;text-shadow:0 0 25px #00d9ff}
+h2{color:#83edff;letter-spacing:.18em;margin:4px 0 20px}.center{text-align:center}.muted{color:#91a6bb}.small{font-size:13px}
+.btn{border:1px solid #50dfff66;border-radius:12px;padding:12px 17px;color:#eaffff;background:#0b1830;transition:.18s}.btn:hover{transform:translateY(-2px);box-shadow:0 0 20px #00d9ff33}.primary{background:linear-gradient(90deg,#124d78,#522178);border-color:#73edff}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.wide{width:100%}
+input{width:100%;padding:13px;border-radius:10px;background:#040913;border:1px solid #3d6075;color:#fff;outline:none;margin:8px 0 18px}
+#hud{position:fixed;inset:0;z-index:4;display:none;pointer-events:none;padding:14px}.top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.hud{padding:9px 12px;background:#050914b8;border:1px solid #4ddfff55;border-radius:11px;backdrop-filter:blur(5px)}.bar{height:7px;width:150px;background:#1a2636;border-radius:8px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#ff3d71,#ffb347)}#objective{position:absolute;left:50%;top:72px;transform:translateX(-50%);min-width:min(520px,90vw);text-align:center}#hint{position:absolute;right:14px;bottom:14px;pointer-events:auto}.touch{position:absolute;bottom:22px;pointer-events:auto;display:none}.touch button{width:55px;height:55px;border-radius:50%;border:1px solid #67eaff66;background:#071426cc;color:#fff}.dpad{left:18px}.actions{right:18px}.dialogue{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(760px,90vw);padding:15px 20px;background:#050913ed;border:1px solid #bb69ff66;border-radius:15px;display:none}.speaker{color:#d69cff;font-weight:800;letter-spacing:.1em}.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;text-shadow:0 0 20px #00d9ff;display:none;pointer-events:none}.levelcard{display:flex;gap:10px;flex-wrap:wrap}.levelcard button{flex:1;min-width:180px}
+@media(max-width:700px){.touch{display:flex;gap:8px}.top{font-size:12px}.bar{width:90px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="menu" class="screen"><div class="card center">
+<h1>NIGHTFALL</h1><h2>THE LAST SIGNAL</h2>
+<p>Explore Kurohana City. Think before you fight. Your choices, discoveries and trust in Mira shape the ending.</p>
+<div class="row"><button class="btn primary" id="newBtn">▶ NEW GAME</button><button class="btn" id="continueBtn">▶ CONTINUE</button><button class="btn" id="charBtn">◈ CHARACTER</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button></div>
+<p class="small muted">Desktop: WASD · mouse · click · E · F · H · I · Esc<br>Mobile: on-screen controls + tap interactions</p>
+</div></div>
+
+<div id="character" class="screen" style="display:none"><div class="card">
+<h2>CHARACTER</h2><label>WHAT SHOULD WE CALL YOU?</label><input id="nameInput" maxlength="18" placeholder="Enter your name">
+<p class="muted">Choose an original anime-inspired skin.</p>
+<div class="row" id="skins"></div><p id="skinText" class="muted"></p>
+<h2 style="margin-top:24px">MIRA</h2><div class="row"><button class="btn primary" id="miraYes">🟣 YES — Guide me</button><button class="btn" id="miraNo">⚫ NO — I'll survive alone</button></div>
+<div class="row" style="margin-top:18px"><button class="btn primary" id="startBtn">START GAME</button><button class="btn" id="backBtn">BACK</button></div>
+</div></div>
+
+<div id="achievements" class="screen" style="display:none"><div class="card"><h2>ACHIEVEMENTS</h2><div id="achList"></div><button class="btn" id="achBack">BACK</button></div></div>
+
+<div id="hud">
+<div class="top"><div class="hud">❤️ <b id="hp">100</b>/100<div class="bar"><div id="hpFill" class="fill" style="width:100%"></div></div></div>
+<div class="hud">⚡ <b id="en">100</b>/100<div class="bar"><div id="enFill" class="fill" style="width:100%;background:linear-gradient(90deg,#29e8ff,#6674ff)"></div></div></div>
+<div class="hud">🔫 <span id="weapon">ENERGY PISTOL</span></div><div class="hud">LEVEL <b id="levelNo">1</b>/12</div></div>
+<div id="objective" class="hud"></div><button id="hint" class="btn">🧠 HINT</button>
+</div>
+<div id="dialogue" class="dialogue"><div id="speaker" class="speaker">MIRA</div><div id="line"></div></div>
+<div id="toast" class="toast"></div>
+<div class="touch dpad"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+<div class="touch actions"><button id="touchInteract">E</button><button id="touchAttack">⚡</button><button id="touchHint">?</button></div>
+
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1;
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+
+const LEVELS=[
+{name:"THE AWAKENING",obj:"ACTIVATE 3 POWER SWITCHES AND ESCAPE",hint:"The cyan-lit switches are scattered around the facility."},
+{name:"THE EMPTY HOSPITAL",obj:"FIND THE PATIENT-ROOM SEQUENCE",hint:"Patient records contain three room numbers. Arrange them from oldest to newest."},
+{name:"THE MIRROR HALL",obj:"FIND THE REAL REFLECTION",hint:"Only one mirror follows your movement correctly."},
+{name:"THE CLOCKWORK ROOM",obj:"DECODE THE CLOCK PATTERN",hint:"The four clocks form a repeating +2 pattern. Choose the missing number."},
+{name:"THE HUNTER",obj:"DEFEAT OR OUTSMART THE HUNTER",hint:"The Hunter is strongest when close. Keep moving and use its attack rhythm."},
+{name:"THE MEMORY TRIAL",obj:"REPEAT THE SYMBOL SEQUENCE",hint:"Watch the glowing tiles, then click them in order."},
+{name:"THE BLACK TRAIN",obj:"CHOOSE THE CORRECT COMPARTMENT",hint:"The radio says: blue, red, blue. Follow the matching carriage lights."},
+{name:"THE RED DISTRICT",obj:"COLLECT 3 SIGNAL FRAGMENTS",hint:"Search the glowing buildings and alleys."},
+{name:"THE SIGNAL",obj:"DECODE THE TRANSMISSION",hint:"Select the three symbols that match the repeating radio pattern."},
+{name:"THE LABYRINTH",obj:"REACH THE EXIT THROUGH THE TRUE PATH",hint:"The safe route is marked by faint cyan floor lights."},
+{name:"THE TRUTH",obj:"DECIDE WHETHER TO TRUST MIRA",hint:"Your choice changes the final route."},
+{name:"THE LAST SIGNAL",obj:"COMPLETE THE FINAL FIVE-PHASE CHALLENGE",hint:"Observe → solve → survive → decide → escape."}
+];
+const skins=["Shadow Hunter","Phantom","Cyber Samurai","Crimson Operative","Neon Survivor"];
+const state={name:"Player",skin:"Shadow Hunter",mira:true,level:1,hp:100,en:100,score:0,choices:[],ach:{},completed:[],inventory:[],ending:null};
+let keys={},mouse={x:W/2,y:H/2,down:false},running=false,flash=false,shots=[],enemies=[],particles=[],objects=[],p={x:W/2,y:H/2,r:14,speed:3.2},puzzle={},last=0;
+
+function save(){localStorage.setItem("nightfall_full",JSON.stringify(state))}
+function load(){try{return JSON.parse(localStorage.getItem("nightfall_full"))||null}catch{return null}}
+function resetState(){Object.assign(state,{name:"Player",skin:"Shadow Hunter",mira:true,level:1,hp:100,en:100,score:0,choices:[],ach:{},completed:[],inventory:[],ending:null})}
+function $(id){return document.getElementById(id)}
+function show(id){$(id).style.display="flex"}function hide(id){$(id).style.display="none"}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1500)}
+function say(s,t){$("speaker").textContent=s;$("line").textContent=t;$("dialogue").style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>$("dialogue").style.display="none",5200)}
+function objective(t){$("objective").textContent="OBJECTIVE: "+t}
+function award(id,name){if(!state.ach[id]){state.ach[id]=true;toast("🏆 "+name);save()}}
+function menu(){running=false;hide("hud");hide("dialogue");show("menu");save()}
+function start(){hide("character");hide("menu");hide("achievements");running=true;state.hp=100;state.en=100;loadLevel(state.level)}
+function beginNew(){resetState();show("character")}
+function continueGame(){let s=load();if(!s){beginNew();return}Object.assign(state,s);start()}
+function openCharacter(){hide("menu");show("character");$("nameInput").value=state.name==="Player"?"":state.name;updateSkin()}
+function openAchievements(){hide("menu");renderAch();show("achievements")}
+function renderAch(){const names=[["first","First Signal"],["puzzle","Big Brain"],["mirror","Observer"],["hunter","Fearless"],["survivor","Survivor"],["trust","Trust Issues"],["lone","Lone Wolf"],["main","Kurohana Survivor"],["secret","Secret Keeper"]];$("achList").innerHTML=names.map(x=>`<p>${state.ach[x[0]]?"🏆":"🔒"} ${x[1]}</p>`).join("")}
+$("newBtn").onclick=beginNew;$("continueBtn").onclick=continueGame;$("charBtn").onclick=openCharacter;$("achBtn").onclick=openAchievements;$("achBack").onclick=()=>{hide("achievements");show("menu")};$("backBtn").onclick=()=>{hide("character");show("menu")};
+$("startBtn").onclick=()=>{state.name=$("nameInput").value.trim()||"Player";start()};
+$("miraYes").onclick=()=>{state.mira=true;toast("Mira will guide you.")};$("miraNo").onclick=()=>{state.mira=false;toast("Solo mode enabled.")};
+$("skins").innerHTML=skins.map(s=>`<button class="btn" data-skin="${s}">${s}</button>`).join("");document.querySelectorAll("#skins button").forEach(b=>b.onclick=()=>{state.skin=b.dataset.skin;updateSkin()});function updateSkin(){$("skinText").textContent="Selected: "+state.skin+(state.mira?" · Mira: ON":" · Solo: ON")}
+
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key==="Escape")menu();if(e.key.toLowerCase()==="e")interact();if(e.key.toLowerCase()==="f")flash=!flash;if(e.key.toLowerCase()==="h")giveHint();if(e.key.toLowerCase()==="i")toast("Inventory: "+(state.inventory.join(", ")||"empty"))});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);addEventListener("mousemove",e=>{mouse.x=e.clientX;mouse.y=e.clientY});addEventListener("mousedown",e=>{if(e.button===0)mouse.down=true; if(running&&state.level>=6)clickWorld(e.clientX,e.clientY)});addEventListener("mouseup",()=>mouse.down=false);
+document.querySelectorAll("[data-k]").forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=true;b.onpointerup=()=>keys[b.dataset.k]=false;b.onpointerleave=()=>keys[b.dataset.k]=false});$("touchInteract").onclick=interact;$("touchAttack").onclick=shoot;$("touchHint").onclick=giveHint;$("hint").onclick=giveHint;
+
+function loadLevel(n){
+p={x:W/2,y:H/2,r:14,speed:3.2};shots=[];enemies=[];particles=[];objects=[];puzzle={};$("hud").style.display="block";$("levelNo").textContent=n;objective(LEVELS[n-1].obj);
+setupLevel(n);say(state.mira?"MIRA":"SIGNAL",intro(n));save()
+}
+function intro(n){const a=[
+"You're awake. Kurohana is silent. Find a way out.",
+"Something is wrong with the hospital records. Find the correct sequence.",
+"Some reflections are lying. Trust what moves with you.",
+"The clocks are not showing random times. Look for the pattern.",
+"It has learned your movement. Stay calm and watch its rhythm.",
+"Memory is the key. The room will not forgive guessing.",
+"The train is moving. Choose the carriage before the next stop.",
+"The district is full of dead signals. Three fragments remain.",
+"That transmission is a message. Decode it.",
+"The maze remembers your choices. Follow the faint lights.",
+"Everything you found points here. Mira knows more than she said.",
+"One final signal. Everything you've learned matters now."
+];return a[n-1]}
+function setupLevel(n){
+if(n===1){objects=[...Array(3)].map((_,i)=>({type:"switch",x:120+i*(W-240)/2,y:i%2?H*.72:H*.28,done:false}));objects.push({type:"exit",x:W-100,y:H/2});}
+if(n===2){objects=[1,2,3,4,5,6].map((v,i)=>({type:"record",x:120+(i%3)*250,y:180+Math.floor(i/3)*260,num:[4,2,6,1,5,3][i],used:false}));objects.push({type:"exit",x:W-100,y:H/2});puzzle.answer=[2,4,6];puzzle.seq=[]}
+if(n===3){objects=[0,1,2].map(i=>({type:"mirror",x:W*.28+i*W*.22,y:H*.35,real:i===1}));objects.push({type:"exit",x:W-100,y:H/2});}
+if(n===4){objects=[2,4,6,8].map((v,i)=>({type:"clock",x:W*.2+i*W*.2,y:H*.35,num:v}));objects.push({type:"clockAnswer",x:W*.5,y:H*.7,num:10});puzzle.answer=10}
+if(n===5){spawnHunter();objects=[{type:"exit",x:W-100,y:H/2}]}
+if(n===6){puzzle.seq=Array.from({length:4},()=>Math.floor(Math.random()*4));puzzle.input=[];objects=[0,1,2,3].map(i=>({type:"tile",x:W*.25+i*W*.17,y:H*.62,id:i,glow:false}));objects.push({type:"exit",x:W-100,y:H/2});showMemory()}
+if(n===7){objects=[0,1,2,3].map(i=>({type:"car",x:120+i*190,y:H*.42,color:["blue","red","blue","green"][i]}));objects.push({type:"exit",x:W-100,y:H/2});}
+if(n===8){objects=[0,1,2].map(i=>({type:"fragment",x:150+i*280,y:180+(i%2)*260,got:false}));objects.push({type:"exit",x:W-100,y:H/2});}
+if(n===9){objects=[0,1,2,3].map(i=>({type:"signal",x:W*.25+i*W*.16,y:H*.55,id:i}));puzzle.answer=[0,2,0];puzzle.input=[];objects.push({type:"exit",x:W-100,y:H/2});}
+if(n===10){objects=[0,1,2,3,4,5].map(i=>({type:"path",x:100+(i%3)*300,y:150+Math.floor(i/3)*300,safe:[0,1,4].includes(i)}));objects.push({type:"exit",x:W-80,y:H*.5});}
+if(n===11){objects=[{type:"choice",x:W*.35,y:H*.5,label:"TRUST MIRA",id:"trust"},{type:"choice",x:W*.65,y:H*.5,label:"INVESTIGATE MIRA",id:"investigate"}];}
+if(n===12){puzzle.phase=1;objects=[{type:"phase",x:W*.5,y:H*.3,id:1},{type:"phase",x:W*.5,y:H*.5,id:2},{type:"phase",x:W*.5,y:H*.7,id:3},{type:"exit",x:W-80,y:H*.5}];spawnHunter()}
+}
+function showMemory(){setTimeout(()=>{if(!running||state.level!==6)return;objects.filter(o=>o.type==="tile").forEach(o=>o.glow=puzzle.seq.includes(o.id));setTimeout(()=>objects.forEach(o=>o.glow=false),1800)},500)}
+function spawnHunter(){if(!enemies.length)enemies.push({x:W*.75,y:H*.7,r:25,hp:100,speed:1.1,cd:0})}
+function shoot(){if(!running||state.en<7)return;state.en-=7;let a=Math.atan2(mouse.y-p.y,mouse.x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*9,vy:Math.sin(a)*9,life:80});for(let i=0;i<5;i++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,life:22,c:"#54eaff"})}
+function near(o,d=55){return Math.hypot(p.x-o.x,p.y-o.y)<d}
+function interact(){
+if(!running)return;let n=state.level;
+for(const o of objects){
+ if(!near(o,65))continue;
+ if(n===1&&o.type==="switch"&&!o.done){o.done=true;toast("Power restored");if(objects.filter(x=>x.type==="switch").every(x=>x.done))objective("ESCAPE THE FACILITY");}
+ else if(n===1&&o.type==="exit"&&objects.filter(x=>x.type==="switch").every(x=>x.done))completeLevel();
+ else if(n===2&&o.type==="record"){puzzle.seq.push(o.num);toast("Record "+o.num+" added");if(puzzle.seq.length===3){if(JSON.stringify(puzzle.seq)===JSON.stringify(puzzle.answer)){award("puzzle","Big Brain");completeLevel()}else{puzzle.seq=[];say("SIGNAL","Wrong order. Check the records again.")}}}
+ else if(n===3&&o.type==="mirror"){if(o.real){award("mirror","Observer");completeLevel()}else{say("SIGNAL","That reflection moved wrong.")}}
+ else if(n===4&&o.type==="clockAnswer"){completeLevel()}
+ else if(n===5&&o.type==="exit"&&!enemies.length)completeLevel()
+ else if(n===6&&o.type==="tile"){puzzle.input.push(o.id);if(puzzle.input.length===puzzle.seq.length){if(JSON.stringify(puzzle.input)===JSON.stringify(puzzle.seq)){completeLevel()}else{puzzle.input=[];say("SIGNAL","Memory failed. Watch again.");showMemory()}}}
+ else if(n===7&&o.type==="car"){if(o.color==="blue"||o.color==="red"){state.inventory.push("Train Clue");toast("Carriage clue found");if(state.inventory.filter(x=>x==="Train Clue").length>=3)completeLevel()}}
+ else if(n===8&&o.type==="fragment"&&!o.got){o.got=true;state.inventory.push("Signal Fragment");toast("Signal fragment "+state.inventory.filter(x=>x==="Signal Fragment").length+"/3");if(objects.filter(x=>x.type==="fragment").every(x=>x.got))completeLevel()}
+ else if(n===9&&o.type==="signal"){puzzle.input.push(o.id);if(puzzle.input.length===3){if(JSON.stringify(puzzle.input)===JSON.stringify(puzzle.answer))completeLevel();else{puzzle.input=[];say("SIGNAL","Static. Try the repeating pattern again.")}}}
+ else if(n===10&&o.type==="path"){if(o.safe){toast("Safe path");o.visited=true;if(objects.filter(x=>x.type==="path"&&x.safe).every(x=>x.visited))completeLevel()}else{state.hp-=20;toast("Trap!");}}
+ else if(n===11&&o.type==="choice"){state.choices.push(o.id);if(o.id==="trust"){award("trust","Trust Issues");say("MIRA","Thank you. But trust can be dangerous.");}else{say("MIRA","So you finally looked behind the signal.");}completeLevel()}
+ else if(n===12&&o.type==="phase"){if(o.id===puzzle.phase){puzzle.phase++;toast("Phase "+(o.id+1));if(puzzle.phase===4){state.choices.push("final");completeLevel()}}}
+}
+save()
+}
+function completeLevel(){
+if(state.completed.includes(state.level))return;state.completed.push(state.level);state.score+=500;award("survivor","Survivor");if(state.level===12){finish();return}state.level++;state.hp=Math.min(100,state.hp+30);state.en=100;loadLevel(state.level)
+}
+function finish(){
+state.ending=state.choices.includes("investigate")?"THE TRUTH":state.choices.includes("trust")?"THE ESCAPE":"THE UNKNOWN";award("main","Kurohana Survivor");if(state.mira===false)award("lone","Lone Wolf");if(state.inventory.includes("Signal Fragment"))award("secret","Secret Keeper");save();running=false;hide("hud");show("menu");alert(`NIGHTFALL COMPLETE\\n\\n${state.name}, you reached the end.\\n\\nENDING: ${state.ending}\\nSCORE: ${state.score}\\n\\n🏆 Your progress is saved.`)}
+function giveHint(){if(!running)return;say(state.mira?"MIRA":"SIGNAL",LEVELS[state.level-1].hint)}
+function clickWorld(x,y){if(state.level>=6){p.x=x;p.y=y;interact()}}
+function update(){
+if(!running)return;
+let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(dx,dy)||1;p.x+=dx/l*p.speed;p.y+=dy/l*p.speed;p.x=Math.max(25,Math.min(W-25,p.x));p.y=Math.max(25,Math.min(H-25,p.y));
+state.en=Math.min(100,state.en+.09);
+shots.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.life--});shots=shots.filter(s=>s.life>0);
+enemies.forEach(e=>{let a=Math.atan2(p.y-e.y,p.x-e.x);e.x+=Math.cos(a)*e.speed;e.y+=Math.sin(a)*e.speed;e.cd--;if(Math.hypot(p.x-e.x,p.y-e.y)<e.r+p.r&&e.cd<=0){state.hp-=10;e.cd=40;toast("The Hunter struck!")}});
+for(const s of shots)for(const e of enemies)if(Math.hypot(s.x-e.x,s.y-e.y)<e.r+5){e.hp-=14;s.life=0;if(e.hp<=0){enemies=enemies.filter(x=>x!==e);award("hunter","Fearless");say("MIRA","You learned its rhythm.")}}
+if(state.hp<=0){state.hp=100;loadLevel(state.level);say("SYSTEM","Arre yaar 😭 Almost! Try again, but watch the pattern.")}
+}
+function draw(){
+ctx.clearRect(0,0,W,H);let bg=ctx.createRadialGradient(W*.5,H*.45,30,W*.5,H*.45,Math.max(W,H)*.75);bg.addColorStop(0,"#17284a");bg.addColorStop(.55,"#090d1b");bg.addColorStop(1,"#020308");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle="#1c426044";for(let x=0;x<W;x+=65){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=65){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ctx.fillStyle="#0b1424";ctx.fillRect(35,35,W-70,H-70);ctx.strokeStyle="#54dfff55";ctx.strokeRect(35,35,W-70,H-70);
+objects.forEach(o=>{let color="#37eaff";if(o.done||o.got||o.visited)color="#57ffc7";if(o.type==="switch"){ctx.fillStyle=color;ctx.shadowBlur=18;ctx.shadowColor=color;ctx.fillRect(o.x-12,o.y-12,24,24);ctx.shadowBlur=0;ctx.fillStyle="#bdefff";ctx.font="11px sans-serif";ctx.fillText("SWITCH",o.x-25,o.y-20)}
+else if(o.type==="exit"){ctx.fillStyle="#ff4d87";ctx.fillRect(o.x-20,o.y-50,40,100);ctx.fillStyle="#fff";ctx.fillText("EXIT",o.x-13,o.y+68)}
+else if(o.type==="record"){ctx.fillStyle="#d4d9e5";ctx.fillRect(o.x-20,o.y-26,40,52);ctx.fillStyle="#101827";ctx.fillText(o.num,o.x-4,o.y+5)}
+else if(o.type==="mirror"){ctx.fillStyle=o.real?"#314b77":"#261e4a";ctx.strokeStyle="#8beeff";ctx.strokeRect(o.x-42,o.y-65,84,130);ctx.fillStyle="#d9f8ff";ctx.beginPath();ctx.arc(o.x,o.y-12,15,0,7);ctx.fill();ctx.fillRect(o.x-18,o.y+8,36,35)}
+else if(o.type==="clock"||o.type==="clockAnswer"){ctx.strokeStyle="#d9efff";ctx.beginPath();ctx.arc(o.x,o.y,35,0,7);ctx.stroke();ctx.fillStyle="#fff";ctx.font="18px sans-serif";ctx.fillText(o.num,o.x-8,o.y+6)}
+else if(o.type==="tile"){ctx.fillStyle=o.glow?"#ff63e7":"#1b2c4a";ctx.shadowBlur=o.glow?25:0;ctx.shadowColor="#ff63e7";ctx.fillRect(o.x-28,o.y-28,56,56);ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.fillText(o.id+1,o.x-4,o.y+5)}
+else if(o.type==="car"){ctx.fillStyle=o.color==="red"?"#b7374f":o.color==="blue"?"#2779c9":"#318b62";ctx.fillRect(o.x-65,o.y-45,130,90);ctx.fillStyle="#d9f8ff";ctx.fillText(o.color.toUpperCase(),o.x-20,o.y+5)}
+else if(o.type==="fragment"){ctx.fillStyle="#c96cff";ctx.shadowBlur=25;ctx.shadowColor="#c96cff";ctx.beginPath();ctx.moveTo(o.x,o.y-22);ctx.lineTo(o.x+18,o.y);ctx.lineTo(o.x,o.y+22);ctx.lineTo(o.x-18,o.y);ctx.closePath();ctx.fill();ctx.shadowBlur=0}
+else if(o.type==="signal"){ctx.fillStyle=["#32d9ff","#ff4c6d","#32d9ff","#66ffad"][o.id];ctx.beginPath();ctx.arc(o.x,o.y,25,0,7);ctx.fill()}
+else if(o.type==="path"){ctx.fillStyle=o.safe?"#164d62":"#21182c";ctx.fillRect(o.x-65,o.y-45,130,90);ctx.fillStyle="#9cefff";ctx.fillText(o.safe?"SAFE":"TRAP",o.x-18,o.y+5)}
+else if(o.type==="choice"){ctx.strokeStyle=o.id==="trust"?"#7c5cff":"#ff4d87";ctx.lineWidth=3;ctx.strokeRect(o.x-95,o.y-45,190,90);ctx.fillStyle="#fff";ctx.font="13px sans-serif";ctx.fillText(o.label,o.x-70,o.y+5)}
+else if(o.type==="phase"){ctx.fillStyle="#7de8ff";ctx.beginPath();ctx.arc(o.x,o.y,38,0,7);ctx.fill();ctx.fillStyle="#07111d";ctx.fillText("PHASE "+o.id,o.x-28,o.y+5)}
+});
+enemies.forEach(e=>{ctx.fillStyle="#180b26";ctx.strokeStyle="#ff3d75";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="#ff3d75";ctx.fillRect(e.x-20,e.y-e.r-10,40,4)});
+shots.forEach(s=>{ctx.fillStyle="#55efff";ctx.shadowBlur=12;ctx.shadowColor="#55efff";ctx.beginPath();ctx.arc(s.x,s.y,4,0,7);ctx.fill();ctx.shadowBlur=0});
+let a=Math.atan2(mouse.y-p.y,mouse.x-p.x);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);ctx.fillStyle="#8fefff";ctx.shadowBlur=18;ctx.shadowColor="#00cfff";ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-12,-10);ctx.lineTo(-8,0);ctx.lineTo(-12,10);ctx.closePath();ctx.fill();ctx.restore();ctx.shadowBlur=0;
+particles.forEach(q=>{ctx.fillStyle=q.c;ctx.globalAlpha=q.life/22;ctx.fillRect(q.x,q.y,3,3);q.x+=q.vx;q.y+=q.vy;q.life--});particles=particles.filter(q=>q.life>0);ctx.globalAlpha=1;
+if(flash){ctx.fillStyle="rgba(220,245,255,.08)";ctx.fillRect(0,0,W,H)}
+}
+function loop(t){update();draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>

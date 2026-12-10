@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHTFALL: THE LAST SIGNAL</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#050711;color:#eaf6ff;font-family:Inter,system-ui,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+#app{height:100%;position:relative;background:radial-gradient(circle at 50% 30%,#17234d 0,#080b18 45%,#03040a 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(2,4,12,.75),rgba(9,2,25,.65));backdrop-filter:blur(5px)}
+.panel{width:min(720px,92vw);padding:34px;border:1px solid #36d9ff66;border-radius:22px;background:linear-gradient(145deg,#10172ae8,#090b16e8);box-shadow:0 0 60px #00bfff22, inset 0 0 30px #7c3cff0b}
+h1{font-size:clamp(38px,8vw,78px);letter-spacing:.12em;margin:0;color:#fff;text-shadow:0 0 25px #00d9ff}
+h2{color:#7de8ff;margin:8px 0 24px;letter-spacing:.25em}
+p{color:#b8c9dc;line-height:1.6}.muted{color:#8192a9}
+.row{display:flex;gap:12px;flex-wrap:wrap}.btn{border:1px solid #42dfff77;background:#0b1730;color:#e9fbff;padding:13px 18px;border-radius:12px;transition:.2s}.btn:hover{transform:translateY(-2px);box-shadow:0 0 20px #00d9ff33;border-color:#6cecff}.primary{background:linear-gradient(90deg,#173b6e,#51207d);border-color:#62eaff}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #416078;background:#050914;color:#fff;outline:none;margin:10px 0 18px}
+#hud{position:absolute;inset:0;pointer-events:none;padding:18px;display:none}.hudbox{background:#050914aa;border:1px solid #56ddff55;border-radius:12px;padding:10px 14px;backdrop-filter:blur(4px)}.top{display:flex;justify-content:space-between}.objective{position:absolute;top:85px;left:50%;transform:translateX(-50%);min-width:300px;text-align:center}.bar{width:180px;height:8px;background:#1b2638;border-radius:9px;overflow:hidden;margin-top:5px}.fill{height:100%;background:linear-gradient(90deg,#ff3d71,#ffb347)}#hint{position:absolute;right:18px;bottom:18px;pointer-events:auto}
+#dialogue{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:min(760px,90vw);padding:18px 22px;background:#070b17e8;border:1px solid #b56cff66;border-radius:16px;display:none}.speaker{color:#d59cff;font-weight:800;letter-spacing:.08em}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);border:1px solid #9cefff;border-radius:50%;opacity:.8}
+.hidden{display:none!important}.center{text-align:center}.small{font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"><canvas id="game"></canvas><div id="cross"></div>
+<div id="menu" class="overlay"><div class="panel center">
+<h1>NIGHTFALL</h1><h2>THE LAST SIGNAL</h2>
+<p>A browser prototype of the original anime horror-thriller adventure. Explore Kurohana City, solve the facility puzzle, survive the Hunter, and decide whether to trust Mira.</p>
+<div class="row" style="justify-content:center"><button class="btn primary" onclick="newGame()">▶ NEW GAME</button><button class="btn" onclick="continueGame()">▶ CONTINUE</button><button class="btn" onclick="showCharacter()">◈ CHARACTER</button></div>
+<p class="small muted">WASD move · Mouse aim · Click energy pulse · E interact · F flashlight · H hint · I inventory · Esc menu</p>
+</div></div>
+<div id="character" class="overlay hidden"><div class="panel">
+<h2>CHARACTER</h2><label>WHAT SHOULD WE CALL YOU?</label><input id="playerName" maxlength="18" placeholder="Enter your name">
+<p style="color:#b8c9dc">Choose an original anime-inspired skin.</p>
+<div class="row"><button class="btn skin" data-skin="Shadow Hunter">Shadow Hunter</button><button class="btn skin" data-skin="Phantom">Phantom</button><button class="btn skin" data-skin="Cyber Samurai">Cyber Samurai</button><button class="btn skin" data-skin="Crimson Operative">Crimson Operative</button><button class="btn skin" data-skin="Neon Survivor">Neon Survivor</button></div>
+<p id="skinLabel" class="muted">Selected: Shadow Hunter</p>
+<div class="row"><button class="btn primary" onclick="startGame()">START</button><button class="btn" onclick="closeCharacter()">BACK</button></div>
+</div></div>
+<div id="hud"><div class="top"><div class="hudbox">❤️ HP <span id="hp">100</span>/100<div class="bar"><div id="hpbar" class="fill" style="width:100%"></div></div></div><div class="hudbox">⚡ Energy <span id="energy">100</span>/100<div class="bar"><div id="enbar" class="fill" style="width:100%;background:linear-gradient(90deg,#29e8ff,#5f6dff)"></div></div></div><div class="hudbox">🔫 <span id="weapon">ENERGY PISTOL</span></div><div class="hudbox">LEVEL <span id="lvl">1</span>/12</div></div><div id="objective" class="hudbox objective">OBJECTIVE: FIND THE EXIT</div><button id="hint" class="btn">🧠 HINT</button></div>
+<div id="dialogue"><div id="speaker" class="speaker">MIRA</div><div id="line"></div></div>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'); let W,H;
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape')menu();if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='f')flash=!flash;if(e.key.toLowerCase()==='h')hint();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let mouse={x:0,y:0,down:false};addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});addEventListener('mousedown',e=>{if(e.button===0)mouse.down=true});addEventListener('mouseup',()=>mouse.down=false);
+let state={running:false,name:'Player',skin:'Shadow Hunter',mira:true,level:1,hp:100,energy:100,sw:[false,false,false],bullets:12,kills:0,score:0};
+let p={x:W/2,y:H/2,r:15,speed:3.2};let enemies=[];let shots=[];let particles=[];let flash=false,shake=0,door={x:W-100,y:H/2,w:45,h:110};
+function save(){localStorage.setItem('nightfallSave',JSON.stringify(state))}
+function load(){try{return JSON.parse(localStorage.getItem('nightfallSave'))}catch(e){return null}}
+function newGame(){state={running:false,name:'Player',skin:'Shadow Hunter',mira:true,level:1,hp:100,energy:100,sw:[false,false,false],bullets:12,kills:0,score:0};showCharacter()}
+function continueGame(){let s=load();if(s){state=s;startGame()}else newGame()}
+function showCharacter(){document.getElementById('menu').classList.add('hidden');document.getElementById('character').classList.remove('hidden');document.getElementById('playerName').value=state.name==='Player'?'':state.name}
+function closeCharacter(){document.getElementById('character').classList.add('hidden');document.getElementById('menu').classList.remove('hidden')}
+document.querySelectorAll('.skin').forEach(b=>b.onclick=()=>{state.skin=b.dataset.skin;document.getElementById('skinLabel').textContent='Selected: '+state.skin});
+
+const LEVELS=[
+["THE AWAKENING","RESTORE POWER: ACTIVATE 3 SWITCHES"],
+["THE EMPTY HOSPITAL","FIND THE PATIENT-ROOM SEQUENCE"],
+["THE MIRROR HALL","IDENTIFY THE REAL REFLECTION"],
+["THE CLOCKWORK ROOM","DECODE THE CLOCK PATTERN"],
+["THE HUNTER","SURVIVE AND LEARN THE HUNTER'S PATTERN"],
+["THE MEMORY TRIAL","REPRODUCE THE SYMBOL SEQUENCE"],
+["THE BLACK TRAIN","CHOOSE THE CORRECT COMPARTMENT"],
+["THE RED DISTRICT","SEARCH THE CITY FOR SIGNAL CLUES"],
+["THE SIGNAL","DECODE THE DISTORTED TRANSMISSION"],
+["THE LABYRINTH","FIND THE TRUE PATH"],
+["THE TRUTH","DECIDE WHETHER MIRA CAN BE TRUSTED"],
+["THE LAST SIGNAL","COMPLETE THE FINAL FIVE-PHASE CHALLENGE"]
+];
+let levelBanner=0;
+function advanceLevel(){
+  if(state.level<12){state.level++; state.hp=Math.min(100,state.hp+25); state.energy=100; enemies=[]; shots=[]; levelBanner=180;
+    objective(LEVELS[state.level-1][1]);
+    say("KUROHANA",LEVELS[state.level-1][0]+" — "+LEVELS[state.level-1][1]);
+    save();
+  } else {
+    state.running=false; document.getElementById('hud').style.display='none';
+    document.getElementById('menu').classList.remove('hidden');
+    alert("ENDING: THE LAST SIGNAL\n\n"+state.name+", you reached the heart of Kurohana City.\n\nEnding depends on the choices you made. Score: "+state.score);
+  }
+}
+function checkLevelGoal(){
+  if(state.level===1 && state.sw.every(Boolean) && enemies.length===0 && Math.hypot(p.x-door.x,p.y-door.y)<75) advanceLevel();
+  else if(state.level>1 && Math.hypot(p.x-door.x,p.y-door.y)<75) advanceLevel();
+}
+function startGame(){state.name=document.getElementById('playerName').value.trim()||'Player';document.getElementById('character').classList.add('hidden');state.running=true;document.getElementById('hud').style.display='block';p.x=100;p.y=H/2;enemies=[];shots=[];state.sw=[false,false,false];objective('RESTORE POWER: ACTIVATE 3 SWITCHES');say('MIRA',`You're awake, ${state.name}. Don't panic. Find the three power switches.`);save()}
+function menu(){if(!state.running)return;state.running=false;document.getElementById('hud').style.display='none';document.getElementById('dialogue').style.display='none';document.getElementById('menu').classList.remove('hidden');save()}
+function objective(t){document.getElementById('objective').textContent='OBJECTIVE: '+t}
+function say(w,t){document.getElementById('speaker').textContent=w;document.getElementById('line').textContent=t;document.getElementById('dialogue').style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>document.getElementById('dialogue').style.display='none',5000)}
+function hint(){if(!state.running)return;if(state.level===1){let n=state.sw.filter(Boolean).length;if(n<3)say(state.mira?'MIRA':'SIGNAL',n===0?'Look for the cyan-lit panels.':n===1?'One down. The next switch is near the central machinery.':'Only one remains. Follow the humming power cable.')}else say('SIGNAL','The city is hiding its pattern. Observe before you act.')}
+function interact(){if(!state.running)return;for(let i=0;i<3;i++){let s=switches[i];if(Math.hypot(p.x-s.x,p.y-s.y)<42&&!state.sw[i]){state.sw[i]=true;state.score+=100;say('SYSTEM','Power switch activated.');if(state.sw.every(Boolean)){objective('ESCAPE THE FACILITY');say('MIRA','Power is back. But… something else just woke up.');spawnHunter()}}}if(Math.hypot(p.x-door.x,p.y-door.y)<75&&state.sw.every(Boolean)){state.level=2;state.score+=500;objective('SURVIVE THE HUNTER — REACH THE EXIT');say('MIRA','Run. That thing heard the power come back.');spawnHunter()}}
+let switches=[];
+function setupSwitches(){switches=[{x:W*.28,y:H*.28},{x:W*.5,y:H*.72},{x:W*.72,y:H*.3}]}
+function spawnHunter(){if(enemies.length)return;enemies.push({x:W*.72,y:H*.7,r:24,hp:80,speed:1.25,hit:0})}
+function shoot(){if(state.energy<8)return;state.energy-=8;let a=Math.atan2(mouse.y-p.y,mouse.x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*9,vy:Math.sin(a)*9,life:80});for(let i=0;i<5;i++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,life:20,c:'#50eaff'})}
+function update(){
+ if(!state.running)return;
+ checkLevelGoal();
+ let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0);let l=Math.hypot(dx,dy)||1;p.x+=dx/l*p.speed;p.y+=dy/l*p.speed;p.x=Math.max(35,Math.min(W-35,p.x));p.y=Math.max(35,Math.min(H-35,p.y));
+ if(mouse.down)shoot(); state.energy=Math.min(100,state.energy+.08);
+ shots.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.life--;});shots=shots.filter(s=>s.life>0);
+ enemies.forEach(e=>{let a=Math.atan2(p.y-e.y,p.x-e.x);e.x+=Math.cos(a)*e.speed;e.y+=Math.sin(a)*e.speed;if(Math.hypot(p.x-e.x,p.y-e.y)<e.r+p.r&&e.hit<=0){state.hp-=8;e.hit=35;shake=8;say('SYSTEM','Hunter hit! Move!')}e.hit--});
+ for(const s of shots)for(const e of enemies)if(Math.hypot(s.x-e.x,s.y-e.y)<e.r+5){e.hp-=12;s.life=0;for(let i=0;i<8;i++)particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:25,c:'#ff456d'});if(e.hp<=0){state.kills++;state.score+=250;enemies=enemies.filter(x=>x!==e);say('MIRA','Nice. But Kurohana isn't finished with you.');objective('FIND THE EXIT');}}
+ if(state.hp<=0){lose();return} updateHud();save()
+}
+function updateHud(){document.getElementById('lvl').textContent=state.level;document.getElementById('hp').textContent=Math.max(0,Math.floor(state.hp));document.getElementById('energy').textContent=Math.floor(state.energy);document.getElementById('hpbar').style.width=state.hp+'%';document.getElementById('enbar').style.width=state.energy+'%'}
+function lose(){state.running=false;document.getElementById('hud').style.display='none';document.getElementById('dialogue').style.display='none';document.getElementById('menu').classList.remove('hidden');alert(`DEFEATED\\n\\n${state.name}, Kurohana got you this time. 😭\\nScore: ${state.score}\\n\\nTry again and watch the Hunter's movement.`)}
+function draw(){
+ ctx.clearRect(0,0,W,H);let g=ctx.createRadialGradient(W/2,H/2,30,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#18264a');g.addColorStop(1,'#03050b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#1c4260';ctx.lineWidth=2;for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.fillStyle='#101a29';ctx.fillRect(40,40,W-80,H-80);ctx.strokeStyle='#4ddfff44';ctx.strokeRect(40,40,W-80,H-80);
+ switches.forEach((s,i)=>{ctx.fillStyle=state.sw[i]?'#53ffcf':'#28d9ff';ctx.shadowBlur=20;ctx.shadowColor=ctx.fillStyle;ctx.fillRect(s.x-12,s.y-12,24,24);ctx.shadowBlur=0;ctx.fillStyle='#b9eaff';ctx.font='12px sans-serif';ctx.fillText('SWITCH '+(i+1),s.x-30,s.y-22)});
+ ctx.fillStyle=(state.level>1||state.sw.every(Boolean))?'#ff5b88':'#28394d';ctx.fillRect(door.x-22,door.y-55,44,110);ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText('EXIT',door.x-13,door.y+75);
+ shots.forEach(s=>{ctx.fillStyle='#5eefff';ctx.shadowBlur=12;ctx.shadowColor='#5eefff';ctx.beginPath();ctx.arc(s.x,s.y,4,0,7);ctx.fill();ctx.shadowBlur=0});
+ enemies.forEach(e=>{ctx.fillStyle='#170d23';ctx.strokeStyle='#ff3d75';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ff3d75';ctx.fillRect(e.x-18,e.y-e.r-12,36,4);ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText('HUNTER',e.x-22,e.y+4)});
+ let a=Math.atan2(mouse.y-p.y,mouse.x-p.x);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);ctx.fillStyle='#8defff';ctx.shadowBlur=18;ctx.shadowColor='#00cfff';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-13,-11);ctx.lineTo(-9,0);ctx.lineTo(-13,11);ctx.closePath();ctx.fill();ctx.restore();ctx.shadowBlur=0;
+ particles.forEach(q=>{ctx.fillStyle=q.c;ctx.globalAlpha=Math.max(0,q.life/25);ctx.fillRect(q.x,q.y,3,3);ctx.globalAlpha=1;q.x+=q.vx;q.y+=q.vy;q.life--});particles=particles.filter(q=>q.life>0);
+ if(flash){ctx.fillStyle='rgba(220,245,255,.08)';ctx.fillRect(0,0,W,H)}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}setupSwitches();loop();
+</script>
+</body></html>
