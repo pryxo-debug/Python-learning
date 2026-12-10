@@ -21,6 +21,18 @@ Open the relevant index.html file directly in a modern browser:
 
 No build tools are required for these local prototypes. Their data is stored in browser localStorage.
 
+## Python learning curriculum
+
+A 20-module beginner-to-advanced Python path, runnable examples, practice exercises, data analysis topics and a standard-library-only capstone: [Python Learning](python/README.md).
+
+## Featured technical project
+
+[OpportunityLens](projects/opportunitylens/) is an explainable, rules-based student-opportunity matching prototype with synthetic sample data, reason codes, unit tests and a speaker-session proposal. It is not presented as a production AI agent.
+
+## Lovable portfolio catalogue
+
+[Selected projects from the connected Lovable workspace](LOVABLE_PROJECTS.md), with publication status and verified project links.
+
 ## Technology focus
 Python · SQL · Excel · Power BI · HTML · CSS · JavaScript · Git/GitHub
 
