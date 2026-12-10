@@ -13,12 +13,12 @@ I am a student building practical projects at the intersection of data analytics
 ## Selected work
 | Project | What it explores | Status |
 |---|---|---|
-| [BillSentry](projects/billsentry/) | Invoice register, supplier spend and basic data-quality flags | Front-end MVP |
-| [STUDORA](projects/studora/) | Student opportunity organiser | Front-end MVP |
-| [CareerKhoj AI](projects/careerkhoj-ai/) | Skills-based opportunity tracker | Front-end MVP |
-| [Global Superstore Analytics](projects/global-superstore-analytics/) | SQL analysis and Power BI measure starters | Learning project |
-| [NIGHTFALL](games/nightfall/) | Browser-based interactive game experiment | Source recovered; QA pending |
-| [Python Learning](lesson_01_basics.py) | Python fundamentals and practice | Learning repository |
+| [BillSentry](https://github.com/pryxo-debug/Python-learning/tree/main/projects/billsentry) | Invoice register, supplier spend and basic data-quality flags | Front-end MVP |
+| [STUDORA](https://github.com/pryxo-debug/Python-learning/tree/main/projects/studora) | Student opportunity organiser | Front-end MVP |
+| [CareerKhoj AI](https://github.com/pryxo-debug/Python-learning/tree/main/projects/careerkhoj-ai) | Skills-based opportunity tracker | Front-end MVP |
+| [Global Superstore Analytics](https://github.com/pryxo-debug/Python-learning/tree/main/projects/global-superstore-analytics) | SQL analysis and Power BI measure starters | Learning project |
+| [NIGHTFALL](https://github.com/pryxo-debug/Python-learning/tree/main/games/nightfall) | Browser-based interactive game experiment | Source recovered; QA pending |
+| [Python Learning](https://github.com/pryxo-debug/Python-learning/tree/main/lesson_01_basics.py) | Python fundamentals and practice | Learning repository |
 
 ## Tools and technologies
 **Languages:** Python, SQL, HTML, CSS, JavaScript  
