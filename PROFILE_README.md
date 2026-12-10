@@ -11,6 +11,9 @@ I am a student building practical projects at the intersection of data analytics
 - Responsible, practical applications of AI
 
 ## Selected work
+
+| [OpportunityLens](https://github.com/pryxo-debug/Python-learning/tree/main/projects/opportunitylens) | Explainable Python opportunity matching, validation, unit tests and a bounded future agent design | Working rules-based prototype |
+| [Python Learning Path](https://github.com/pryxo-debug/Python-learning/tree/main/python) | Beginner-to-advanced Python modules, exercises and data/AI foundations | Learning curriculum |
 | Project | What it explores | Status |
 |---|---|---|
 | [BillSentry](https://github.com/pryxo-debug/Python-learning/tree/main/projects/billsentry) | Invoice register, supplier spend and basic data-quality flags | Front-end MVP |
@@ -28,6 +31,11 @@ I am a student building practical projects at the intersection of data analytics
 ## Connect
 - GitHub: https://github.com/pryxo-debug
 - LinkedIn: https://www.linkedin.com/in/data-preet/
+
+## Additional portfolio
+
+- [Selected Lovable builds](https://github.com/pryxo-debug/Python-learning/blob/main/LOVABLE_PROJECTS.md)
+- [Portfolio website](https://github.com/pryxo-debug/Python-learning/tree/main/docs)
 
 ## Current learning goals
 Build stronger foundations in Python, SQL, statistics, data visualisation, software engineering and responsible AI.
