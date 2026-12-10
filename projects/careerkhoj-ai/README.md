@@ -1,22 +1,22 @@
 # CareerKhoj AI
 
-**Status: MVP handoff documentation recovered; source archive not currently available in the accessible Library.**
+**Status: Functional local front-end MVP created; original handoff source archive was not recovered.**
 
-CareerKhoj AI is described as a job-discovery and resume-matching MVP. Intended stack: React, TypeScript, Vite and Supabase, with optional provider integrations.
+CareerKhoj AI is a lightweight opportunity tracker with a transparent keyword-overlap score.
 
-## Intended capabilities
-- Resume text extraction from PDF/DOCX.
-- Candidate profile and preferences.
-- Source-attributed job discovery and URL deduplication.
-- Explainable matching and saved/applied tracking.
-- Original employer application links; applications are submitted manually by the user.
+## Run
+Open [index.html](index.html) in a modern browser. No dependencies required.
 
-## Architecture and setup
-- [Architecture](ARCHITECTURE.md)
-- [Setup and deployment](SETUP.md)
+## Working in this prototype
+- Enter skills and a preferred role.
+- Add job listings with an original employer application URL.
+- Search listings by title, company or skills.
+- Calculate a basic skill-overlap percentage.
+- Track Saved, Applied and Not interested states.
+- Persist the profile and listings in browser localStorage.
 
-## Limitations
-The handoff references a ZIP archive, but that archive was not present in recovered files. This repository contains documentation only, not application source. Credentials, provider integrations, security review and deployment remain unverified.
+## Important limitations
+This is not the previously described React/Supabase production application. There are no live job feeds, resume PDF/DOCX parsing, AI model, account system, cloud storage or automatic applications. The included example listings are fictional sample records, not real vacancies. The score is a simple keyword calculation, not an AI recommendation.
 
-## Privacy
-Resume files are sensitive. Keep storage private, enforce row-level security, keep service-role/provider keys server-side, and test cross-user access before production.
+## Privacy and next steps
+Use sample information only. Before adding resume uploads, implement private storage, authentication, row-level security, deletion controls and security tests. Then add trusted job-source connectors and display source, publication date and application link for every listing.
